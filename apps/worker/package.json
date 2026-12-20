@@ -1,0 +1,27 @@
+{
+  "name": "@civicpulse/worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "db:migrate:local": "wrangler d1 execute civicpulse-db --local --file=./migrations/0001_initial_schema.sql && wrangler d1 execute civicpulse-db --local --file=./migrations/0003_dev_temp_uploads.sql",
+    "db:seed:local": "wrangler d1 execute civicpulse-db --local --file=./migrations/0002_seed_demo_data.sql",
+    "db:migrate:prod": "wrangler d1 execute civicpulse-db --remote --file=./migrations/0001_initial_schema.sql && wrangler d1 execute civicpulse-db --remote --file=./migrations/0003_dev_temp_uploads.sql"
+  },
+  "dependencies": {
+    "@civicpulse/shared": "*",
+    "hono": "^4.7.4",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250310.0",
+    "@types/node": "^22.13.9",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.8",
+    "wrangler": "^4.4.0"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "civicpulse-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CivicPulse AI — Turning Citizen Reports into Intelligent City Action",
+  "workspaces": [
+    "packages/shared",
+    "apps/worker",
+    "apps/web"
+  ],
+  "scripts": {
+    "build:shared": "npm run build --workspace=@civicpulse/shared",
+    "build:web": "npm run build --workspace=@civicpulse/web",
+    "build:worker": "npm run typecheck --workspace=@civicpulse/worker",
+    "build": "npm run build:shared && npm run build:web && npm run build:worker",
+    "dev:worker": "npm run dev --workspace=@civicpulse/worker",
+    "dev:web": "npm run dev --workspace=@civicpulse/web",
+    "typecheck": "npm run typecheck --workspace=@civicpulse/shared && npm run typecheck --workspace=@civicpulse/worker && npm run typecheck --workspace=@civicpulse/web",
+    "test": "npm run test --workspace=@civicpulse/worker",
+    "db:migrate:local": "npm run db:migrate:local --workspace=@civicpulse/worker",
+    "db:seed:local": "npm run db:seed:local --workspace=@civicpulse/worker",
+    "db:migrate:prod": "npm run db:migrate:prod --workspace=@civicpulse/worker",
+    "deploy": "npm run build:shared && npm run build:web && npm run deploy --workspace=@civicpulse/worker"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "civicpulse-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-03-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+
+  // Serves the built React SPA (apps/web/dist) directly from the Worker.
+  // /api/* always executes the Worker first; client-side routes fall back to index.html.
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // Safe non-secret defaults. Override secrets locally in `apps/worker/.dev.vars`
+  // or in Cloudflare using `npx wrangler secret put <NAME>`.
+  "vars": {
+    "ENVIRONMENT": "development",
+    "APP_BASE_URL": "http://localhost:8787",
+    "ALLOW_DEV_TURNSTILE_BYPASS": "true",
+    "AI_TEXT_MODEL": "@cf/meta/llama-3.2-11b-vision-instruct",
+    "AI_VISION_MODEL": "@cf/meta/llama-3.2-11b-vision-instruct",
+    "AI_FALLBACK_MODEL": "@cf/meta/llama-3.2-3b-instruct",
+    "AI_EMBEDDING_MODEL": "@cf/baai/bge-small-en-v1.5"
+  },
+
+  // Cloudflare D1 relational database binding (required)
+  // Paste your existing `civicpulse-db` Database ID from:
+  // Cloudflare Dashboard -> Storage & databases -> D1 SQL database -> civicpulse-db
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "civicpulse-db",
+      "database_id": "REPLACE_WITH_YOUR_CIVICPULSE_DB_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Cloudflare Workers AI binding (required)
+  "ai": {
+    "binding": "AI"
+  },
+
+  // ---------------------------------------------------------------------------
+  // OPTIONAL BINDINGS (disabled by default — NOT required to run CivicPulse AI)
+  // ---------------------------------------------------------------------------
+
+  // R2 Object Storage: Not configured (Cloudflare requests payment details).
+  // When R2_BUCKET is omitted, CivicPulse AI automatically uses safe, private,
+  // RBAC-protected temporary development image storage in D1 (`dev_temp_images`),
+  // capped at 5 MB per JPEG/PNG/WebP file. Uncomment later if you enable R2:
+  // "r2_buckets": [
+  //   {
+  //     "binding": "R2_BUCKET",
+  //     "bucket_name": "civicpulse-media"
+  //   }
+  // ],
+
+  // Cloudflare Queues: Optional. When QUEUE is omitted, AI triage, duplicate
+  // checking, and notifications execute directly inside the request lifecycle.
+  // "queues": {
+  //   "producers": [
+  //     {
+  //       "binding": "QUEUE",
+  //       "queue": "civicpulse-tasks"
+  //     }
+  //   ],
+  //   "consumers": [
+  //     {
+  //       "queue": "civicpulse-tasks",
+  //       "max_batch_size": 5,
+  //       "max_batch_timeout": 3,
+  //       "max_retries": 3,
+  //       "dead_letter_queue": "civicpulse-tasks-dlq"
+  //     }
+  //   ]
+  // },
+
+  // Cloudflare Vectorize: Optional. When VECTORIZE is omitted, Layer 1
+  // (category + geo distance + timing + keyword similarity) runs on D1 alone.
+  // "vectorize": [
+  //   {
+  //     "binding": "VECTORIZE",
+  //     "index_name": "civicpulse-complaints"
+  //   }
+  // ],
+
+  // Separate production environment configuration (no R2 or Queues required)
+  "env": {
+    "production": {
+      "name": "civicpulse-api",
+      "vars": {
+        "ENVIRONMENT": "production",
+        "APP_BASE_URL": "https://civicpulse-api.your-subdomain.workers.dev",
+        "ALLOW_DEV_TURNSTILE_BYPASS": "false",
+        "AI_TEXT_MODEL": "@cf/meta/llama-3.2-11b-vision-instruct",
+        "AI_VISION_MODEL": "@cf/meta/llama-3.2-11b-vision-instruct",
+        "AI_FALLBACK_MODEL": "@cf/meta/llama-3.2-3b-instruct",
+        "AI_EMBEDDING_MODEL": "@cf/baai/bge-small-en-v1.5"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "civicpulse-db",
+          "database_id": "REPLACE_WITH_YOUR_CIVICPULSE_DB_ID",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "ai": {
+        "binding": "AI"
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+# Cloudflare Worker Local Secrets (copy to apps/worker/.dev.vars — NEVER commit)
+SESSION_SECRET=replace-with-at-least-32-random-characters-for-local-dev
+TURNSTILE_SECRET_KEY=
+APP_BASE_URL=http://localhost:5173
+ENVIRONMENT=development
+# Optional: set to "true" ONLY in local dev when Turnstile keys are not configured
+ALLOW_DEV_TURNSTILE_BYPASS=true
